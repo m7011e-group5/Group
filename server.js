@@ -55,7 +55,7 @@ app.post("/group", auth, async (req, res) => {
             !["pass", "high_grade", "understanding"].includes(study_goal)
         ) {
 
-            //check if status is given correct err msg
+            
             return res.json({
                 error: "Invalid preferences or course ID"
             });
@@ -87,6 +87,16 @@ app.post("/group", auth, async (req, res) => {
                 study_goal
             ]
         );
+        await publishEvent({
+            type: "group_created",
+            group_id: groupId,
+            course_id: course_id,
+            owner_id: userId,
+            max_members: max_members,
+            study_style: study_style,
+            study_location: study_location,
+            study_goal: study_goal
+        });  
         res.json(newGroup.rows[0]);
     } catch (err) {
         console.error(err.message);
@@ -216,7 +226,11 @@ app.post("/group/:groupId/join", auth, async (req, res) => {
             RETURNING *`,
             [userId, groupId]
         );
-
+        await publishEvent({
+            type: "member_joined",
+            group_id: groupId,
+            user_id: userId
+        });
         res.status(201).json(newMember.rows[0]);
 
     }
@@ -258,7 +272,11 @@ app.delete("/group/:groupId/leave", auth, async (req, res) => {
              RETURNING *`,
             [groupId, userId]
         );
-
+        await publishEvent({
+            type: "member_left",
+            group_id: groupId,
+            user_id: userId
+        });
         res.json({
             message: "Member left the group"
         });
@@ -301,7 +319,10 @@ app.delete("/group/:groupId", auth, async (req, res) => {
              AND owner_id = $2`,
             [groupId, userId]
         );
-
+        await publishEvent({
+            type: "group_deleted",
+            group_id: groupId
+        });
         res.json({
             message: "Group successfully deleted"
         });
