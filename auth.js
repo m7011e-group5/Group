@@ -18,9 +18,10 @@ async function auth(req, res, next) {
       roles: payload.realm_access?.roles ?? [],
     };
     next();
-  } catch {
+} catch (err) {
+    console.error("Authentication error:", err.code, err.message);
     res.status(401).json({ error: "invalid token" });
-  }
+}
 }
 
 const requireRole = (role) => (req, res, next) =>
