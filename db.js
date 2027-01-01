@@ -1,7 +1,7 @@
 const Pool = require("pg").Pool;
 
 const pool = new Pool({
-    host:'localhost',            
+    host:'postgres-service.db.svc.cluster.local',            
     user:'postgres' ,               
     password:'Password',   
     database:'groups_db',
