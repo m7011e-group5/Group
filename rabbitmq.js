@@ -32,7 +32,7 @@ async function publishEvent(event) {
 
     await channel.waitForConfirms();
 
-    console.log("profile Event published:", event);
+    console.log("group Event published:", event);
 }
 
 module.exports = {
