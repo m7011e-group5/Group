@@ -331,7 +331,7 @@ app.delete("/group/:groupId", auth, async (req, res) => {
         console.error(err.message);
         res.status(500).json({ error: "Database error" });
     }
-
+});
 // GET a specific group and its members for Recommendation
 app.get("/internal/groups/:groupId",serviceAuth, async (req, res) => {
     try {
@@ -412,7 +412,7 @@ app.get("/internal/groups/course/:courseId",
     }
 });
 
-});
+
 app.use("/group/:groupId/posts", require("./posts.js"));
 app.listen(5000, async () => {
     console.log("server has started on port 5000");
