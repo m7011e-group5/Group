@@ -413,6 +413,7 @@ app.get("/internal/groups/course/:courseId",
 });
 
 });
+app.use("/group/:groupId/posts", require("./posts.js"));
 app.listen(5000, async () => {
     console.log("server has started on port 5000");
 

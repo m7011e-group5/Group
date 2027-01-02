@@ -90,3 +90,13 @@ ALTER TABLE ONLY public."GroupMember"
 
 \unrestrict XjNHv3fGBIA6WGqmiF2WeUoqelEwXW4c5IFUg5pCeUVcRfu9ldjEgN5fMvw8GFS
 
+-- Discussion posts in the group room
+CREATE TABLE public."GroupPost" (
+    post_id uuid PRIMARY KEY,
+    group_id uuid NOT NULL REFERENCES public."StudyGroup"(group_id) ON DELETE CASCADE,
+    author_id uuid NOT NULL,
+    author_name text NOT NULL,
+    body text NOT NULL CHECK (char_length(body) BETWEEN 1 AND 2000),
+    created_at timestamp DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX ON public."GroupPost" (group_id, created_at DESC);
