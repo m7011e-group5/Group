@@ -10,7 +10,7 @@ app.use(express.json());
 const { auth } = require("./auth.js");
 const { connectRabbitMQ, publishEvent } = require("./rabbitmq.js");
 const crypto = require("crypto");
-
+const { serviceAuth } = require("./authservice.js");
 // GET students joined groups
 app.get("/group/me", auth, async (req, res) => {
     try {
@@ -331,6 +331,87 @@ app.delete("/group/:groupId", auth, async (req, res) => {
         console.error(err.message);
         res.status(500).json({ error: "Database error" });
     }
+
+// GET a specific group and its members for Recommendation
+app.get("/internal/groups/:groupId",serviceAuth, async (req, res) => {
+    try {
+        const groupId = req.params.groupId;
+
+        const group = await pool.query(`
+            SELECT *
+            FROM "StudyGroup"
+            WHERE group_id = $1
+        `, [groupId]);
+
+        if (group.rowCount === 0) {
+            return res.status(404).json({
+                error: "Group not found"
+            });
+        }
+
+        const members = await pool.query(`
+            SELECT user_id
+            FROM "GroupMember"
+            WHERE group_id = $1
+        `, [groupId]);
+
+        res.json({
+            ...group.rows[0],
+            members: members.rows.map(member => member.user_id),
+            member_count: members.rowCount
+        });
+
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).json({error: "Database error"});
+    }
+});
+
+// GET all groups and their members for a specific course
+app.get("/internal/groups/course/:courseId",
+    serviceAuth, async (req, res) => {
+
+    try {
+        const courseId = Number(req.params.courseId);
+
+        if (!Number.isInteger(courseId) || courseId <= 0) {
+            return res.status(400).json({
+                error: "Invalid course ID"
+            });
+        }
+
+        const groups = await pool.query(`
+            SELECT *
+            FROM "StudyGroup"
+            WHERE course_id = $1
+        `, [courseId]);
+
+        const result = [];
+
+        for (const group of groups.rows) {
+
+            const members = await pool.query(`
+                SELECT user_id
+                FROM "GroupMember"
+                WHERE group_id = $1
+            `, [group.group_id]);
+
+            result.push({
+                ...group,
+                members: members.rows.map(member => member.user_id),
+                member_count: members.rowCount
+            });
+        }
+
+        res.json(result);
+
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).json({error: "Database error"
+        });
+    }
+});
+
 });
 app.listen(5000, async () => {
     console.log("server has started on port 5000");
